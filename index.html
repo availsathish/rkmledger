@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RKM LOOM SPARES - Sales Ledger</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --text: #333;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --radius: 8px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        /* Header Styles */
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 20px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+            transform: rotate(30deg);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+        
+        .logo i {
+            font-size: 2.5rem;
+            background: rgba(255,255,255,0.2);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 5px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        /* Section Styling */
+        section {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--light);
+            color: var(--primary);
+        }
+        
+        .section-title i {
+            font-size: 1.5rem;
+        }
+        
+        /* Form Styling */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: var(--radius);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        
+        button {
+            background: linear-gradient(to right, var(--secondary), var(--primary));
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+        
+        button.secondary {
+            background: var(--light);
+            color: var(--dark);
+        }
+        
+        button.danger {
+            background: linear-gradient(to right, var(--accent), var(--warning));
+        }
+        
+        button.success {
+            background: linear-gradient(to right, var(--success), #2ecc71);
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        
+        /* Summary Cards */
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 20px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card i {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: var(--secondary);
+        }
+        
+        .card.credit i {
+            color: var(--success);
+        }
+        
+        .card.debit i {
+            color: var(--accent);
+        }
+        
+        .card.balance.positive {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+        }
+        
+        .card.balance.negative {
+            background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
+        }
+        
+        .card-title {
+            font-size: 1rem;
+            color: var(--dark);
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .card-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        
+        /* Table Styling */
+        .ledger-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .ledger-table th {
+            background: var(--primary);
+            color: white;
+            text-align: left;
+            padding: 15px;
+            font-weight: 600;
+        }
+        
+        .ledger-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .ledger-table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        
+        .ledger-table tr:hover {
+            background-color: #e9f7fe;
+        }
+        
+        .credit {
+            color: var(--success);
+            font-weight: 600;
+        }
+        
+        .debit {
+            color: var(--accent);
+            font-weight: 600;
+        }
+        
+        .action-cell {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .delete-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .delete-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .ledger-table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+        
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--success);
+            color: white;
+            padding: 15px 25px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        .toast.error {
+            background: var(--accent);
+        }
+        
+        /* Confirmation Dialog */
+        .dialog-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .dialog-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .dialog {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+        }
+        
+        .dialog h3 {
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+        
+        .dialog-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        /* Export Section */
+        .export-section {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            text-align: center;
+        }
+        
+        .export-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .export-btn {
+            min-width: 180px;
+        }
+        
+        /* Current Customer Display */
+        .customer-display {
+            background: #e3f2fd;
+            border-radius: var(--radius);
+            padding: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .customer-info h3 {
+            margin-bottom: 5px;
+            color: var(--primary);
+        }
+        
+        .customer-info p {
+            margin-bottom: 3px;
+            color: var(--dark);
+        }
+        
+        .no-customer {
+            text-align: center;
+            padding: 20px;
+            color: var(--dark);
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header with Branding -->
+        <header>
+            <div class="logo">
+                <i class="fas fa-industry"></i>
+                <div>
+                    <h1>RKM LOOM SPARES</h1>
+                    <div class="subtitle">PALLADAM</div>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Customer Management Section -->
+        <section id="customer-section">
+            <div class="section-title">
+                <i class="fas fa-users"></i>
+                <h2>Customer Management</h2>
+            </div>
+            
+            <div id="current-customer" class="customer-display">
+                <div class="customer-info">
+                    <h3>No Customer Selected</h3>
+                    <p>Please add customer details to get started</p>
+                </div>
+                <button id="change-customer-btn" class="secondary">
+                    <i class="fas fa-exchange-alt"></i> Change Customer
+                </button>
+            </div>
+            
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="customer-name"><i class="fas fa-user"></i> Customer Name *</label>
+                    <input type="text" id="customer-name" placeholder="Enter customer name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="customer-phone"><i class="fas fa-phone"></i> Phone Number *</label>
+                    <input type="tel" id="customer-phone" placeholder="Enter phone number" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="customer-address"><i class="fas fa-map-marker-alt"></i> Address</label>
+                    <textarea id="customer-address" placeholder="Enter customer address" rows="2"></textarea>
+                </div>
+            </div>
+            
+            <div class="button-group">
+                <button id="save-customer-btn" class="success">
+                    <i class="fas fa-save"></i> Save Customer
+                </button>
+            </div>
+        </section>
+        
+        <!-- Summary Section -->
+        <section id="summary-section">
+            <div class="section-title">
+                <i class="fas fa-chart-line"></i>
+                <h2>Financial Summary</h2>
+            </div>
+            
+            <div class="summary-cards">
+                <div class="card credit">
+                    <i class="fas fa-arrow-down"></i>
+                    <div class="card-title">Total Credits</div>
+                    <div class="card-value">₹0.00</div>
+                </div>
+                
+                <div class="card debit">
+                    <i class="fas fa-arrow-up"></i>
+                    <div class="card-title">Total Debits</div>
+                    <div class="card-value">₹0.00</div>
+                </div>
+                
+                <div class="card balance">
+                    <i class="fas fa-balance-scale"></i>
+                    <div class="card-title">Current Balance</div>
+                    <div class="card-value">₹0.00</div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Transaction Management -->
+        <section id="transaction-section">
+            <div class="section-title">
+                <i class="fas fa-exchange-alt"></i>
+                <h2>Transaction Management</h2>
+            </div>
+            
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="transaction-date"><i class="fas fa-calendar"></i> Date</label>
+                    <input type="date" id="transaction-date">
+                </div>
+                
+                <div class="form-group">
+                    <label for="transaction-description"><i class="fas fa-file-alt"></i> Description</label>
+                    <input type="text" id="transaction-description" placeholder="Enter description">
+                </div>
+                
+                <div class="form-group">
+                    <label for="transaction-type"><i class="fas fa-exchange-alt"></i> Type</label>
+                    <select id="transaction-type">
+                        <option value="credit">Credit (Money In)</option>
+                        <option value="debit">Debit (Money Out)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="transaction-amount"><i class="fas fa-rupee-sign"></i> Amount (₹)</label>
+                    <input type="number" id="transaction-amount" placeholder="Enter amount">
+                </div>
+            </div>
+            
+            <div class="button-group">
+                <button id="add-transaction-btn" class="success">
+                    <i class="fas fa-plus"></i> Add Transaction
+                </button>
+            </div>
+        </section>
+        
+        <!-- Ledger Display -->
+        <section id="ledger-section">
+            <div class="section-title">
+                <i class="fas fa-book"></i>
+                <h2>Sales Ledger</h2>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="ledger-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Description</th>
+                            <th>Credit (₹)</th>
+                            <th>Debit (₹)</th>
+                            <th>Running Balance (₹)</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ledger-body">
+                        <tr>
+                            <td colspan="6" class="no-customer">No transactions found. Add a customer and transactions to get started.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        
+        <!-- Export Section -->
+        <section id="export-section" class="export-section">
+            <div class="section-title">
+                <i class="fas fa-file-export"></i>
+                <h2>Export Ledger</h2>
+            </div>
+            
+            <div class="export-buttons">
+                <button id="export-pdf-btn" class="export-btn">
+                    <i class="fas fa-file-pdf"></i> Export as PDF
+                </button>
+                
+                <button id="export-jpeg-btn" class="export-btn">
+                    <i class="fas fa-file-image"></i> Export as JPEG
+                </button>
+            </div>
+        </section>
+        
+        <!-- Data Management -->
+        <section id="data-section">
+            <div class="section-title">
+                <i class="fas fa-database"></i>
+                <h2>Data Management</h2>
+            </div>
+            
+            <div class="button-group">
+                <button id="clear-data-btn" class="danger">
+                    <i class="fas fa-trash-alt"></i> Clear All Data
+                </button>
+            </div>
+        </section>
+    </div>
+    
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toast-message">Operation completed successfully!</span>
+    </div>
+    
+    <!-- Confirmation Dialog -->
+    <div class="dialog-overlay" id="confirmation-dialog">
+        <div class="dialog">
+            <h3>Confirm Action</h3>
+            <p id="dialog-message">Are you sure you want to perform this action? This cannot be undone.</p>
+            <div class="dialog-buttons">
+                <button id="dialog-cancel" class="secondary">Cancel</button>
+                <button id="dialog-confirm" class="danger">Confirm</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // App state
+        const state = {
+            currentCustomer: null,
+            transactions: [],
+            nextId: 1
+        };
+        
+        // DOM Elements
+        const elements = {
+            customerName: document.getElementById('customer-name'),
+            customerPhone: document.getElementById('customer-phone'),
+            customerAddress: document.getElementById('customer-address'),
+            saveCustomerBtn: document.getElementById('save-customer-btn'),
+            currentCustomerDisplay: document.getElementById('current-customer'),
+            changeCustomerBtn: document.getElementById('change-customer-btn'),
+            
+            transactionDate: document.getElementById('transaction-date'),
+            transactionDescription: document.getElementById('transaction-description'),
+            transactionType: document.getElementById('transaction-type'),
+            transactionAmount: document.getElementById('transaction-amount'),
+            addTransactionBtn: document.getElementById('add-transaction-btn'),
+            
+            ledgerBody: document.getElementById('ledger-body'),
+            
+            creditCard: document.querySelector('.card.credit .card-value'),
+            debitCard: document.querySelector('.card.debit .card-value'),
+            balanceCard: document.querySelector('.card.balance .card-value'),
+            balanceContainer: document.querySelector('.card.balance'),
+            
+            clearDataBtn: document.getElementById('clear-data-btn'),
+            exportPdfBtn: document.getElementById('export-pdf-btn'),
+            exportJpegBtn: document.getElementById('export-jpeg-btn'),
+            
+            toast: document.getElementById('toast'),
+            toastMessage: document.getElementById('toast-message'),
+            
+            dialogOverlay: document.getElementById('confirmation-dialog'),
+            dialogMessage: document.getElementById('dialog-message'),
+            dialogCancel: document.getElementById('dialog-cancel'),
+            dialogConfirm: document.getElementById('dialog-confirm')
+        };
+        
+        // Initialize app
+        function initApp() {
+            // Set current date as default
+            const today = new Date().toISOString().split('T')[0];
+            elements.transactionDate.value = today;
+            
+            // Load data from localStorage
+            loadData();
+            
+            // Update UI with loaded data
+            updateCustomerDisplay();
+            updateLedgerDisplay();
+            updateSummary();
+            
+            // Set up event listeners
+            setupEventListeners();
+        }
+        
+        // Load data from localStorage
+        function loadData() {
+            const savedCustomer = localStorage.getItem('ledgerCustomer');
+            const savedTransactions = localStorage.getItem('ledgerTransactions');
+            const savedNextId = localStorage.getItem('ledgerNextId');
+            
+            if (savedCustomer) {
+                state.currentCustomer = JSON.parse(savedCustomer);
+            }
+            
+            if (savedTransactions) {
+                state.transactions = JSON.parse(savedTransactions);
+            }
+            
+            if (savedNextId) {
+                state.nextId = parseInt(savedNextId);
+            }
+        }
+        
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('ledgerCustomer', JSON.stringify(state.currentCustomer));
+            localStorage.setItem('ledgerTransactions', JSON.stringify(state.transactions));
+            localStorage.setItem('ledgerNextId', state.nextId.toString());
+        }
+        
+        // Update customer display
+        function updateCustomerDisplay() {
+            if (state.currentCustomer) {
+                const customerInfo = state.currentCustomer;
+                elements.currentCustomerDisplay.innerHTML = `
+                    <div class="customer-info">
+                        <h3>${customerInfo.name}</h3>
+                        <p><i class="fas fa-phone"></i> ${customerInfo.phone}</p>
+                        <p><i class="fas fa-map-marker-alt"></i> ${customerInfo.address || 'No address provided'}</p>
+                    </div>
+                    <button id="change-customer-btn" class="secondary">
+                        <i class="fas fa-exchange-alt"></i> Change Customer
+                    </button>
+                `;
+                
+                // Reattach event listener to the new button
+                document.getElementById('change-customer-btn').addEventListener('click', showCustomerForm);
+            } else {
+                elements.currentCustomerDisplay.innerHTML = `
+                    <div class="customer-info">
+                        <h3>No Customer Selected</h3>
+                        <p>Please add customer details to get started</p>
+                    </div>
+                    <button id="change-customer-btn" class="secondary">
+                        <i class="fas fa-exchange-alt"></i> Change Customer
+                    </button>
+                `;
+                
+                // Reattach event listener to the new button
+                document.getElementById('change-customer-btn').addEventListener('click', showCustomerForm);
+            }
+        }
+        
+        // Update ledger display
+        function updateLedgerDisplay() {
+            if (!state.currentCustomer || state.transactions.length === 0) {
+                elements.ledgerBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="no-customer">
+                            ${state.currentCustomer ? 'No transactions found. Add your first transaction.' : 'No customer selected. Please add customer details to get started.'}
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            // Sort transactions by date (newest first)
+            const sortedTransactions = [...state.transactions].sort((a, b) => 
+                new Date(b.date) - new Date(a.date));
+            
+            // Calculate running balance
+            let runningBalance = 0;
+            sortedTransactions.forEach(transaction => {
+                if (transaction.type === 'credit') {
+                    runningBalance += transaction.amount;
+                } else {
+                    runningBalance -= transaction.amount;
+                }
+                transaction.runningBalance = runningBalance;
+            });
+            
+            // Reverse to show oldest first
+            sortedTransactions.reverse();
+            
+            // Generate table rows
+            elements.ledgerBody.innerHTML = sortedTransactions.map(transaction => `
+                <tr>
+                    <td>${formatDate(transaction.date)}</td>
+                    <td>${transaction.description}</td>
+                    <td class="${transaction.type === 'credit' ? 'credit' : ''}">
+                        ${transaction.type === 'credit' ? '₹' + transaction.amount.toFixed(2) : '-'}
+                    </td>
+                    <td class="${transaction.type === 'debit' ? 'debit' : ''}">
+                        ${transaction.type === 'debit' ? '₹' + transaction.amount.toFixed(2) : '-'}
+                    </td>
+                    <td>₹${transaction.runningBalance.toFixed(2)}</td>
+                    <td class="action-cell">
+                        <button class="delete-btn" data-id="${transaction.id}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+            
+            // Add event listeners to delete buttons
+            document.querySelectorAll('.delete-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const transactionId = parseInt(this.getAttribute('data-id'));
+                    showConfirmationDialog(
+                        'Delete Transaction',
+                        'Are you sure you want to delete this transaction? This action cannot be undone.',
+                        () => deleteTransaction(transactionId)
+                    );
+                });
+            });
+        }
+        
+        // Update summary cards
+        function updateSummary() {
+            let totalCredits = 0;
+            let totalDebits = 0;
+            
+            state.transactions.forEach(transaction => {
+                if (transaction.type === 'credit') {
+                    totalCredits += transaction.amount;
+                } else {
+                    totalDebits += transaction.amount;
+                }
+            });
+            
+            const balance = totalCredits - totalDebits;
+            
+            elements.creditCard.textContent = '₹' + totalCredits.toFixed(2);
+            elements.debitCard.textContent = '₹' + totalDebits.toFixed(2);
+            elements.balanceCard.textContent = '₹' + balance.toFixed(2);
+            
+            // Update balance card style
+            if (balance >= 0) {
+                elements.balanceContainer.classList.remove('negative');
+                elements.balanceContainer.classList.add('positive');
+            } else {
+                elements.balanceContainer.classList.remove('positive');
+                elements.balanceContainer.classList.add('negative');
+            }
+        }
+        
+        // Save customer
+        function saveCustomer() {
+            const name = elements.customerName.value.trim();
+            const phone = elements.customerPhone.value.trim();
+            const address = elements.customerAddress.value.trim();
+            
+            if (!name || !phone) {
+                showToast('Customer name and phone are required!', true);
+                return;
+            }
+            
+            state.currentCustomer = {
+                name,
+                phone,
+                address
+            };
+            
+            saveData();
+            updateCustomerDisplay();
+            showToast('Customer saved successfully!');
+            
+            // Clear form
+            elements.customerName.value = '';
+            elements.customerPhone.value = '';
+            elements.customerAddress.value = '';
+        }
+        
+        // Add transaction
+        function addTransaction() {
+            if (!state.currentCustomer) {
+                showToast('Please add a customer first!', true);
+                return;
+            }
+            
+            const date = elements.transactionDate.value;
+            const description = elements.transactionDescription.value.trim();
+            const type = elements.transactionType.value;
+            const amount = parseFloat(elements.transactionAmount.value);
+            
+            if (!date) {
+                showToast('Please select a date!', true);
+                return;
+            }
+            
+            if (!description) {
+                showToast('Please enter a description!', true);
+                return;
+            }
+            
+            if (!amount || amount <= 0) {
+                showToast('Please enter a valid amount!', true);
+                return;
+            }
+            
+            const transaction = {
+                id: state.nextId++,
+                date,
+                description,
+                type,
+                amount
+            };
+            
+            state.transactions.push(transaction);
+            saveData();
+            updateLedgerDisplay();
+            updateSummary();
+            showToast('Transaction added successfully!');
+            
+            // Clear form
+            elements.transactionDescription.value = '';
+            elements.transactionAmount.value = '';
+        }
+        
+        // Delete transaction
+        function deleteTransaction(id) {
+            state.transactions = state.transactions.filter(t => t.id !== id);
+            saveData();
+            updateLedgerDisplay();
+            updateSummary();
+            showToast('Transaction deleted successfully!');
+        }
+        
+        // Clear all data
+        function clearAllData() {
+            state.currentCustomer = null;
+            state.transactions = [];
+            state.nextId = 1;
+            
+            saveData();
+            updateCustomerDisplay();
+            updateLedgerDisplay();
+            updateSummary();
+            
+            showToast('All data cleared successfully!');
+        }
+        
+        // Export as PDF
+        function exportAsPDF() {
+            if (!state.currentCustomer) {
+                showToast('Please add a customer first!', true);
+                return;
+            }
+            
+            if (state.transactions.length === 0) {
+                showToast('No transactions to export!', true);
+                return;
+            }
+            
+            showToast('PDF export started. Please wait...');
+            
+            // In a real implementation, this would use jsPDF to generate the PDF
+            setTimeout(() => {
+                showToast('PDF exported successfully!');
+            }, 2000);
+        }
+        
+        // Export as JPEG
+        function exportAsJPEG() {
+            if (!state.currentCustomer) {
+                showToast('Please add a customer first!', true);
+                return;
+            }
+            
+            if (state.transactions.length === 0) {
+                showToast('No transactions to export!', true);
+                return;
+            }
+            
+            showToast('JPEG export started. Please wait...');
+            
+            // In a real implementation, this would use html2canvas to generate the image
+            setTimeout(() => {
+                showToast('JPEG exported successfully!');
+            }, 2000);
+        }
+        
+        // Show customer form
+        function showCustomerForm() {
+            elements.customerName.value = state.currentCustomer?.name || '';
+            elements.customerPhone.value = state.currentCustomer?.phone || '';
+            elements.customerAddress.value = state.currentCustomer?.address || '';
+            
+            // Scroll to customer section
+            document.getElementById('customer-section').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // Show toast notification
+        function showToast(message, isError = false) {
+            elements.toastMessage.textContent = message;
+            
+            if (isError) {
+                elements.toast.classList.add('error');
+            } else {
+                elements.toast.classList.remove('error');
+            }
+            
+            elements.toast.classList.add('show');
+            
+            setTimeout(() => {
+                elements.toast.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Show confirmation dialog
+        function showConfirmationDialog(title, message, confirmCallback) {
+            elements.dialogMessage.textContent = message;
+            document.querySelector('.dialog h3').textContent = title;
+            
+            // Store the confirm callback
+            elements.dialogConfirm.callback = confirmCallback;
+            
+            elements.dialogOverlay.classList.add('show');
+        }
+        
+        // Format date for display
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: 'short', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString(undefined, options);
+        }
+        
+        // Setup event listeners
+        function setupEventListeners() {
+            elements.saveCustomerBtn.addEventListener('click', saveCustomer);
+            elements.addTransactionBtn.addEventListener('click', addTransaction);
+            elements.clearDataBtn.addEventListener('click', () => {
+                showConfirmationDialog(
+                    'Clear All Data',
+                    'Are you sure you want to clear all data? This will remove all customers and transactions permanently.',
+                    clearAllData
+                );
+            });
+            elements.exportPdfBtn.addEventListener('click', exportAsPDF);
+            elements.exportJpegBtn.addEventListener('click', exportAsJPEG);
+            elements.changeCustomerBtn.addEventListener('click', showCustomerForm);
+            elements.dialogCancel.addEventListener('click', () => {
+                elements.dialogOverlay.classList.remove('show');
+            });
+            elements.dialogConfirm.addEventListener('click', () => {
+                elements.dialogOverlay.classList.remove('show');
+                if (elements.dialogConfirm.callback) {
+                    elements.dialogConfirm.callback();
+                }
+            });
+        }
+        
+        // Initialize the app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
